@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI support agent for an online store</title>
+<meta name="claude:search" content="A working demo of an AI customer support agent for a fictional online store. Shoppers ask where their order is, start returns, or ask about products, and the agent looks up orders, checks the return policy and escalates to a human when needed, logging every ticket in a helpdesk panel. Looks like a store chat widget beside a support ticket queue. Also called a Shopify support bot, WISMO automation or ecommerce helpdesk portfolio piece.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--alt:light-dark(#f2f2f0,#171717);--ink:light-dark(#0d0d0d,#f2f2f0);--mute:light-dark(#555,#a3a3a3);--line:light-dark(#d9d9d6,#2b2b2b);--red:light-dark(#d7263d,#ff4d61);--ok:light-dark(#1d6b3a,#4fcf7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{border-bottom:2px solid var(--ink);padding:36px 0 28px}
+.hd h1{font-size:clamp(32px,5vw,52px);font-weight:700;max-width:860px;margin-bottom:12px}
+.hd p{margin:0;max-width:660px;color:var(--mute);font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+.stats div b{display:block;font-family:"Space Grotesk",sans-serif;font-size:36px;line-height:1}
+.stats div span{font-size:14px;color:var(--mute)}
+.stats div:first-child b{color:var(--red)}
+.fine{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<header class="hd"><div class="wrap">
+ <h1>Support that answers “where's my order?” before a person has to</h1>
+ <p>This agent looks up real orders, checks the return policy, starts returns and answers product questions. Anything it shouldn't handle goes to a human with the full context attached. Try it with order <b>1042</b>, <b>1037</b> or <b>1029</b>.</p>
+ <div class="stats">
+  <div><b id="s1">0%</b><span>Resolved without a human</span></div>
+  <div><b id="s2">0</b><span>Conversations</span></div>
+  <div><b id="s3">0</b><span>Returns started</span></div>
+  <div><b id="s4">0</b><span>Escalated</span></div>
+ </div>
+ <div class="fine">Northline Supply is a fictional store. Orders, products and policies are sample data.</div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:28px 20px}
+@media(max-width:880px){.main{grid-template-columns:minmax(0,1fr)}}
+.box{border:2px solid var(--ink);display:flex;flex-direction:column}
+.bh{background:var(--ink);color:var(--bg);padding:10px 14px;display:flex;justify-content:space-between;gap:8px;font-family:"Space Grotesk",sans-serif;font-weight:700}
+.bh small{font-family:Inter,sans-serif;font-weight:500;opacity:.75}
+#log{height:min(520px,64vh);min-height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--alt)}
+.m{max-width:86%;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;border:1px solid var(--line);background:var(--bg)}
+.m.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.m.act{align-self:stretch;max-width:none;background:none;border:0;border-left:3px solid var(--red);font-size:13px;color:var(--mute);padding:2px 10px}
+.qk{display:flex;gap:0;overflow-x:auto;border-top:1px solid var(--line)}
+.qk button{flex:none;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--line);padding:10px 14px;font-size:14px;min-height:44px;cursor:pointer}
+form.in{display:flex;border-top:2px solid var(--ink)}
+form.in input{flex:1;border:0;padding:14px;background:var(--bg);color:var(--ink);min-height:48px}
+form.in button{border:0;background:var(--red);color:#fff;font-weight:700;padding:0 20px;cursor:pointer}
+.mode{font-size:13px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line)}
+#tk{height:min(612px,76vh);min-height:460px;overflow-y:auto}
+.t{padding:14px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.t .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lab{font-size:12px;font-weight:700;padding:2px 6px;border:1.5px solid currentColor}
+.lab.res{color:var(--ok)}.lab.esc{color:var(--red)}
+.t p{margin:0;font-size:14px;color:var(--mute);white-space:pre-wrap}
+.empty{padding:14px;color:var(--mute)}
+</style>
+<main class="wrap main">
+ <section class="box" aria-label="Store chat">
+  <div class="bh">Northline Supply · Help <small id="st">online</small></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="qk" id="qk"></div>
+  <form class="in" id="f"><input id="q" autocomplete="off" aria-label="Message" placeholder="Ask about an order, a return or a product"><button>Send</button></form>
+  <div class="mode" id="mode">Rules mode: order lookups and policy checks without the language model.</div>
+ </section>
+ <section class="box" aria-label="Helpdesk queue">
+  <div class="bh">Helpdesk queue <small>what the team sees</small></div>
+  <div id="tk"><p class="empty">Tickets appear here as the agent works: what was asked, what it did, and whether a human needs to step in.</p></div>
+ </section>
+</main>
+
+<style>
+.bot{border-top:2px solid var(--ink);padding:32px 0 40px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:820px){.g3{grid-template-columns:minmax(0,1fr)}}
+.g3 h3{font-size:20px;margin-bottom:6px}
+.g3 p{margin:0;color:var(--mute);font-size:15px}
+.bot h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mute);font-size:15px}
+footer b{color:var(--ink)}
+</style>
+<section class="bot"><div class="wrap">
+ <h2>How it's built</h2>
+ <div class="g3">
+  <div><h3>Order lookup</h3><p>Connects to Shopify's order API by order number or email, then answers with live status, carrier and tracking.</p></div>
+  <div><h3>Policy-aware returns</h3><p>Checks the return window and item condition rules before starting a return, then sends the label from the returns app.</p></div>
+  <div><h3>Clean handoff</h3><p>Damaged items, angry customers and anything outside policy go to Gorgias, Zendesk or a GoHighLevel inbox, tagged and summarized.</p></div>
+ </div>
+</div></section>
+<footer><div class="wrap"><b>Built by Nicky P.</b> · AI automation engineer. I build AI support agents, Shopify automations and CRM workflows.</div></footer>
+
+<script>
+{
+const ORDERS={
+ '1042':{email:'maya@example.com',name:'Maya',items:['Ridge Fleece, size M'],status:'Shipped',carrier:'UPS',tracking:'1Z84F3…921',eta:'Tue, Dec 16',delivered:null},
+ '1043':{email:'chris@example.com',name:'Chris',items:['Trail Pack 28L'],status:'Processing',carrier:null,tracking:null,eta:'Ships within 1-2 business days',delivered:null},
+ '1037':{email:'dana@example.com',name:'Dana',items:['Summit Shell Jacket, size S','Wool Hiking Socks, 3-pack'],status:'Delivered',carrier:'USPS',tracking:'9400…5512',eta:null,delivered:'2026-11-20'},
+ '1029':{email:'lee@example.com',name:'Lee',items:['Basecamp Beanie'],status:'Delivered',carrier:'USPS',tracking:'9400…7730',eta:null,delivered:'2026-10-30'}
+};
+const PRODUCTS=[
+ {n:'Ridge Fleece',d:'$89. 100% recycled polyester fleece, midweight, runs true to size. Machine wash cold.'},
+ {n:'Summit Shell Jacket',d:'$189. Waterproof 3-layer shell with taped seams and pit zips. Fits slim; size up to layer over a fleece.'},
+ {n:'Trail Pack 28L',d:'$129. 28-liter daypack, fits a 15-inch laptop, water-resistant fabric, lifetime warranty on zippers.'},
+ {n:'Wool Hiking Socks',d:'$32 for a 3-pack. 70% merino wool. Sizes S-L.'},
+ {n:'Basecamp Beanie',d:'$28. Merino blend, one size.'}
+];
+const POLICY='Free shipping over $75. Orders ship in 1-2 business days. Returns and exchanges within 30 days of delivery for unworn items with tags; exchanges ship free. Refunds go back to the original payment within 5-7 business days after the return arrives. Final sale items cannot be returned. Damaged or defective items: a person on the team handles these and may ask for a photo.';
+const TODAY=new Date(2026,11,13);
+const $=s=>document.querySelector(s);
+const log=$('#log'),tk=$('#tk');
+let ai=null,busy=false,hist=[],cur=null;const stats={conv:0,ret:0,esc:0,res:0};
+
+function add(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
+function act(t){add('act',t)}
+add('bot',"Hi! I'm the Northline Supply assistant. I can check an order, start a return or answer product questions. What can I help with?");
+['Where is order 1042?','I want to return my jacket from order 1037','Can I return order 1029?','Does the Summit Shell run small?','My order arrived damaged'].forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>send(s);$('#qk').append(b)});
+
+function ticket(){if(!cur){cur={id:2200+stats.conv+1,q:'',acts:[],tag:'Resolved',type:'General'};stats.conv++}return cur}
+function drawTickets(){
+ const list=window._t||[];tk.textContent='';
+ if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent='Tickets appear here as the agent works: what was asked, what it did, and whether a human needs to step in.';tk.append(p);return}
+ list.slice().reverse().forEach(t=>{const d=document.createElement('div');d.className='t';const r=document.createElement('div');r.className='r';const b=document.createElement('b');b.textContent='#'+t.id+' · '+t.type;const l=document.createElement('span');l.className='lab '+(t.tag==='Escalated'?'esc':'res');l.textContent=t.tag==='Escalated'?'Needs a human':'Resolved by AI';r.append(b,l);const q=document.createElement('p');q.textContent='“'+t.q+'”';const a=document.createElement('p');a.textContent=t.acts.join('\n');d.append(r,q,a);tk.append(d)});
+}
+function saveTicket(){if(!cur)return;window._t=window._t||[];const i=window._t.findIndex(x=>x.id===cur.id);if(i<0)window._t.push(cur);drawTickets();
+ stats.res=(window._t||[]).filter(t=>t.tag!=='Escalated').length;
+ $('#s1').textContent=Math.round(100*stats.res/Math.max(1,window._t.length))+'%';$('#s2').textContent=window._t.length;$('#s3').textContent=stats.ret;$('#s4').textContent=(window._t||[]).filter(t=>t.tag==='Escalated').length}
+
+const fns={
+ lookup_order({order_number}){const id=String(order_number||'').replace(/\D/g,'');const o=ORDERS[id];const t=ticket();t.type='Order status';if(!o){t.acts.push('Looked up order '+id+': not found');act('Looked up order '+id+': not found');return {found:false}}t.acts.push('Looked up order '+id+': '+o.status);act('Shopify: order '+id+' → '+o.status);return {found:true,order:id,...o}},
+ check_return({order_number}){const id=String(order_number||'').replace(/\D/g,'');const o=ORDERS[id];const t=ticket();t.type='Return';if(!o)return {eligible:false,reason:'order not found'};if(!o.delivered){t.acts.push('Return check '+id+': not delivered yet');return {eligible:false,reason:'not delivered yet'}}const days=Math.floor((TODAY-new Date(o.delivered+'T12:00'))/864e5);const ok=days<=30;t.acts.push('Return check '+id+': delivered '+days+' days ago → '+(ok?'eligible':'outside 30-day window'));act('Policy check: delivered '+days+' days ago → '+(ok?'eligible':'outside the 30-day window'));return {eligible:ok,days_since_delivery:days,items:o.items}},
+ start_return({order_number,item,reason}){const t=ticket();t.type='Return';stats.ret++;t.acts.push('Return started for '+item+' (order '+order_number+'), reason: '+(reason||'not given')+'. Label emailed.');act('Returns app: label created for '+item+' and emailed');return {ok:true,label_sent:true}},
+ escalate({summary,priority}){const t=ticket();t.tag='Escalated';t.type=t.type==='General'?'Escalation':t.type;t.acts.push('Escalated ('+(priority||'normal')+'): '+summary);act('Handed to the support team ('+(priority||'normal')+' priority)');return {ok:true,eta:'within 4 business hours'}}
+};
+const TOOLS=[
+ {name:'lookup_order',description:'Get status, items, carrier, tracking and delivery date for an order number.',inputSchema:{type:'object',properties:{order_number:{type:'string'}},required:['order_number']},execute:fns.lookup_order},
+ {name:'check_return',description:'Check whether an order is inside the 30-day return window.',inputSchema:{type:'object',properties:{order_number:{type:'string'}},required:['order_number']},execute:fns.check_return},
+ {name:'start_return',description:'Start a return and email a prepaid label. Only after check_return says eligible and the customer confirms the item is unworn with tags.',inputSchema:{type:'object',properties:{order_number:{type:'string'},item:{type:'string'},reason:{type:'string'}},required:['order_number','item']},execute:fns.start_return},
+ {name:'escalate',description:'Hand the conversation to a human: damaged or defective items, requests outside policy, refunds disputes, or an upset customer.',inputSchema:{type:'object',properties:{summary:{type:'string'},priority:{type:'string',enum:['normal','high']}},required:['summary']},execute:fns.escalate}
+];
+const RULES=`You are the support assistant for Northline Supply, a fictional outdoor clothing store (demo). Today is Dec 13, 2026. Reply in 1-3 short, friendly sentences, plain text, no markdown.
+Use the tools for any order question; never guess order details. Only start a return after check_return says eligible AND the customer confirms the item is unworn with tags (ask if they haven't said). If an order is outside the window, explain kindly that returns and exchanges are not possible, and escalate if they push back or say the item is faulty. Damaged or defective items: apologize and call escalate with priority high. Answer product questions only from PRODUCTS; say you'll check with the team otherwise.
+POLICY: ${POLICY}
+PRODUCTS:
+${PRODUCTS.map(p=>p.n+': '+p.d).join('\n')}`;
+
+function rules(q){
+ const s=q.toLowerCase();const num=(q.match(/\b(10\d\d)\b/)||[])[1];
+ if(/damag|broken|defect|ripped|torn|wrong item/.test(s)){fns.escalate({summary:'Customer reports a damaged or wrong item: "'+q+'"',priority:'high'});return "I'm so sorry about that. I've sent this to our team as high priority, and they'll reach out within 4 business hours. A photo of the item will help speed things up."}
+ if(/return|refund|exchange|send back/.test(s)){if(!num)return "I can help with that. What's your order number?";const c=fns.check_return({order_number:num});if(!c.eligible)return c.reason==='order not found'?"I couldn't find that order. Can you double-check the number?":c.reason==='not delivered yet'?"That order hasn't been delivered yet, so it can't be returned. I can share tracking if you'd like.":"That order was delivered "+c.days_since_delivery+" days ago, which is past our 30-day return window, so I can't start a return. If something's wrong with the item, tell me and I'll get the team involved.";const it=c.items.find(i=>s.includes(i.split(' ')[1]?.toLowerCase()))||c.items[0];fns.start_return({order_number:num,item:it,reason:'customer request'});return "You're within the return window. I've started a return for the "+it+" and emailed a prepaid label. Please send it back unworn with tags; your refund lands 5-7 business days after it arrives."}
+ if(num||/where|track|status|ship|arriv/.test(s)){if(!num)return "Happy to check. What's your order number?";const o=fns.lookup_order({order_number:num});if(!o.found)return "I couldn't find order "+num+". Could you double-check it?";if(o.status==='Shipped')return "Order "+num+" ("+o.items.join(', ')+") shipped with "+o.carrier+", tracking "+o.tracking+". It's expected "+o.eta+".";if(o.status==='Processing')return "Order "+num+" is being packed now and "+o.eta.toLowerCase()+". You'll get tracking by email as soon as it ships.";return "Order "+num+" was delivered on "+new Date(o.delivered+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})+" by "+o.carrier+"."}
+ const p=PRODUCTS.find(p=>s.includes(p.n.toLowerCase().split(' ')[0].toLowerCase())||s.includes(p.n.toLowerCase()));const t=ticket();t.type='Product question';
+ if(p){t.acts.push('Answered from the product catalog: '+p.n);act('Catalog: '+p.n);return p.d}
+ if(/ship|deliver|free/.test(s)){t.acts.push('Answered from shipping policy');return 'Shipping is free over $75, and orders ship in 1-2 business days.'}
+ fns.escalate({summary:'Question the assistant could not answer: "'+q+'"'});return "Good question. I've passed it to our team, and someone will reply within 4 business hours."
+}
+
+async function send(text){
+ text=(text||'').trim();if(!text||busy)return;busy=true;cur=null;add('me',text);hist.push('Customer: '+text);
+ const out=add('bot','…');$('#st').textContent='typing…';
+ try{
+  if(ai){const r=await ai(RULES+'\n\nCONVERSATION:\n'+hist.join('\n')+'\n\nWrite the assistant\'s next reply.',{tools:TOOLS,cache:false,modelTier:'quick',onText:({text})=>{out.textContent=text||'…'}});out.textContent=r.text||rules(text)}
+  else{await new Promise(r=>setTimeout(r,400));out.textContent=rules(text)}
+ }catch(e){if(e&&e.code==='not_granted'){ai=null;$('#mode').textContent='Rules mode: order lookups and policy checks without the language model.'}out.textContent=rules(text)}
+ hist.push('Assistant: '+out.textContent);
+ const t=ticket();t.q=text;if(!t.acts.length)t.acts.push('Answered in chat');saveTicket();
+ log.append(out);log.scrollTop=log.scrollHeight;$('#st').textContent='online';busy=false;
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();const q=$('#q');send(q.value);q.value=''});
+(async()=>{try{const c=window.claude&&await window.claude.use('sample');if(c){ai=c;$('#mode').textContent='AI mode: the model answers and calls the store tools.'}}catch(e){}})();
+}
+</script>
+</body>
+</html>
